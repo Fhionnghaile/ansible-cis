@@ -1,5 +1,7 @@
 # ansible-cis - CIS Level 1 hardening role
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Fhionnghaile/ansible-cis/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Fhionnghaile/ansible-cis)
+
 <!-- at-a-glance -->
 > **Hardens a Linux host to the CIS Level-1 benchmark the same way, every time.**  
 > **Result:** ansible-lint clean at the production profile; idempotent — a second run reports changed=0.  
