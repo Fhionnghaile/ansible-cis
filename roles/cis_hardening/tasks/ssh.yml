@@ -1,4 +1,14 @@
 ---
+# Ubuntu 22.04+ starts sshd via socket activation, so /run/sshd may not exist
+# until the first connection. "sshd -t" (used to validate edits below) needs it.
+- name: Ensure sshd privilege separation directory exists
+  ansible.builtin.file:
+    path: /run/sshd
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
 - name: Set sshd configuration options
   ansible.builtin.lineinfile:
     path: /etc/ssh/sshd_config
