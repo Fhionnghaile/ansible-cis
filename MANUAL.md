@@ -28,6 +28,8 @@ ansible-playbook playbooks/compliance.yml
 ## 5. What you will see
 ansible-lint is clean at the production profile. The second harden run reports zero changes. The compliance playbook writes a pass/fail report.
 
+On a real Ubuntu 24.04 EC2 host (30 Nov 2026): the first two attempts found two bugs (missing /run/sshd; ufw tasks always reporting changed), both fixed. Attempt 3: run 1 changed=16 failed=0, run 2 changed=0 failed=0. Details: README, "Real-AWS test run".
+
 ## 6. 30-second talking point
 > Compliance that drifts is not compliance. This role applies CIS Level 1 the same way every time, and proves it: a second run changes nothing, and the run produces its own audit report.
 

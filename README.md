@@ -4,7 +4,7 @@
 
 <!-- at-a-glance -->
 > **Hardens a Linux host to the CIS Level-1 benchmark the same way, every time.**  
-> **Result:** ansible-lint clean at the production profile; idempotent — a second run reports changed=0.  
+> **Result:** ansible-lint clean at the production profile; idempotent — a second run reports changed=0 (verified on a real Ubuntu 24.04 EC2 host, 30 Nov 2026).  
 > **Reproduce:** `ansible-lint   # idempotence: run the role twice; the 2nd run changes nothing`  
 > ![CI](https://github.com/fhionnghaile/ansible-cis/actions/workflows/ci.yml/badge.svg) [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Fhionnghaile/ansible-cis/badge)](https://scorecard.dev/viewer/?uri=github.com/Fhionnghaile/ansible-cis)
 >
@@ -27,6 +27,21 @@ network sysctls (3.x) - host firewall (3.5). Each group toggles via `roles/cis_h
 ## Quality
 `ansible-lint` (production profile) + `yamllint` + `--syntax-check` run clean in CI; idempotence is
 verified by a second converge producing zero changes.
+
+## Real-AWS test run (30 Nov 2026)
+Run from AWS CloudShell in a dedicated sandbox account (an AWS Organization member account with guardrail SCPs, a budget alarm and no long-lived credentials), region us-east-2. Every resource was destroyed afterwards and a leftovers check came back empty.
+
+Host: a fresh Ubuntu 24.04 LTS EC2 instance (Canonical image, t3.micro, IMDSv2, no SSH key, reached
+through SSM). `playbooks/harden.yml` was run on the host twice from a fresh clone of this repo, and the
+instance was then terminated.
+
+| Attempt | Result | Fix |
+|---|---|---|
+| 1 | Failed at the SSH task: `sshd -t` needs `/run/sshd`, which Ubuntu 24.04 (socket-activated ssh) creates only on the first connection | Create `/run/sshd` before validating `sshd_config` (`f2cacbb`) |
+| 2 | Both runs completed (failed=0), but the second run reported **changed=2**: `ufw default deny` and `ufw enable` print a "changed" message even when nothing changed | Decide both from the `ufw status` query (`10fe3dd`) |
+| 3 | **PASS**. Run 1: ok=20, changed=16, failed=0. Run 2: ok=15, **changed=0**, failed=0, skipped=2 (idempotent) | — |
+
+The CI checks hadn't caught either bug, which is why the role is also tested on a real host.
 
 ## License
 MIT.
