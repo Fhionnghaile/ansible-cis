@@ -11,8 +11,9 @@
 
 - name: Set ufw default deny incoming
   ansible.builtin.command: ufw --force default deny incoming
-  register: cis_hardening_ufw_deny
-  changed_when: "'Default incoming policy changed' in cis_hardening_ufw_deny.stdout"
+  # ufw prints "policy changed" even when it was already deny, so decide from the status query.
+  when: "'deny (incoming)' not in cis_hardening_ufw_status.stdout"
+  changed_when: true
 
 - name: Allow SSH through ufw (avoid lock-out)
   ansible.builtin.command: ufw allow OpenSSH
@@ -21,5 +22,6 @@
 
 - name: Enable ufw
   ansible.builtin.command: ufw --force enable
-  register: cis_hardening_ufw_enable
-  changed_when: "'Firewall is active' in cis_hardening_ufw_enable.stdout"
+  # ufw prints "Firewall is active" on every run, so only enable when the status says inactive.
+  when: "'Status: active' not in cis_hardening_ufw_status.stdout"
+  changed_when: true
